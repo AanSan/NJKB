@@ -38,13 +38,15 @@ body {
   color: var(--text);
   line-height: 1.45;
   font-size: 14px;
+  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Header */
 .topbar {
   background: linear-gradient(135deg, #0f172a 0%, #065f46 100%);
   color: #ffffff;
-  padding: 13px 20px;
+  padding: max(13px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 13px max(20px, env(safe-area-inset-left));
   position: sticky;
   top: 0;
   z-index: 30;
@@ -221,6 +223,10 @@ select:focus {
   .filter-grid {
     grid-template-columns: 1fr;
   }
+  input[type="text"],
+  select {
+    font-size: 16px;
+  }
 }
 
 /* Buttons & Chips */
@@ -250,6 +256,9 @@ select:focus {
 
 .btn-light { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); color: #ffffff; }
 .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
+
+.btn-install { background: #10b981; border-color: rgba(255, 255, 255, 0.35); color: #ffffff; }
+.btn-install:hover { background: #059669; }
 
 .btn-danger-outline { background: #ffffff; border-color: var(--danger-border); color: var(--danger); }
 .btn-danger-outline:hover { background: var(--danger-soft); }
@@ -623,6 +632,15 @@ mark.hl {
 
 .dropzone-title { font-weight: 700; margin-bottom: 4px; }
 .import-progress { margin-top: 8px; font-weight: 600; }
+
+.ios-steps {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+}
 
 /* Helpers */
 .flex-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }

@@ -19,8 +19,10 @@ class NjkbAppController {
       ubSummary: ''
     };
     this.searchTimer = null;
+    this.deferredInstallPrompt = null;
     this.cacheDom();
     this.bindEvents();
+    this.initPwa();
   }
 
   cacheDom() {
@@ -28,6 +30,7 @@ class NjkbAppController {
       dbStatusDot: document.getElementById('dbStatusDot'),
       dbStatusText: document.getElementById('dbStatusText'),
       dbSourceLabel: document.getElementById('dbSourceLabel'),
+      btnInstallApp: document.getElementById('btnInstallApp'),
       btnExportCsv: document.getElementById('btnExportCsv'),
       btnOpenDbModal: document.getElementById('btnOpenDbModal'),
       searchInput: document.getElementById('searchInput'),
@@ -77,6 +80,8 @@ class NjkbAppController {
       importProgress: document.getElementById('importProgress'),
       btnExportJson: document.getElementById('btnExportJson'),
       btnResetDefaultDb: document.getElementById('btnResetDefaultDb'),
+      iosInstallModal: document.getElementById('iosInstallModal'),
+      btnCloseIosModal: document.getElementById('btnCloseIosModal'),
       toast: document.getElementById('toast')
     };
   }
@@ -207,10 +212,26 @@ class NjkbAppController {
     this.el.btnExportJson.addEventListener('click', () => this.exportCleanJson());
     this.el.btnResetDefaultDb.addEventListener('click', () => this.resetToDefaultDb());
 
+    if (this.el.btnInstallApp) {
+      this.el.btnInstallApp.addEventListener('click', () => this.handleInstallClick());
+    }
+    if (this.el.btnCloseIosModal && this.el.iosInstallModal) {
+      this.el.btnCloseIosModal.addEventListener('click', () => this.el.iosInstallModal.classList.remove('open'));
+      this.el.iosInstallModal.addEventListener('click', (evt) => {
+        if (evt.target === this.el.iosInstallModal) this.el.iosInstallModal.classList.remove('open');
+      });
+    }
+
     document.addEventListener('keydown', (evt) => {
-      if (evt.key === 'Escape' && this.el.dbModal.classList.contains('open')) {
-        this.el.dbModal.classList.remove('open');
-        return;
+      if (evt.key === 'Escape') {
+        if (this.el.dbModal.classList.contains('open')) {
+          this.el.dbModal.classList.remove('open');
+          return;
+        }
+        if (this.el.iosInstallModal && this.el.iosInstallModal.classList.contains('open')) {
+          this.el.iosInstallModal.classList.remove('open');
+          return;
+        }
       }
       const isInput = ['INPUT', 'SELECT', 'TEXTAREA'].includes((evt.target && evt.target.tagName) || '');
       if (evt.key === '/' && !isInput) {
@@ -223,6 +244,65 @@ class NjkbAppController {
         this.el.searchInput.select();
       }
     });
+  }
+
+  initPwa() {
+    const isStandalone = (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
+      || Boolean(window.navigator && window.navigator.standalone);
+    const ua = (window.navigator && window.navigator.userAgent) || '';
+    const isIos = /iphone|ipad|ipod/i.test(ua)
+      || (window.navigator && window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+
+    if (!isStandalone && isIos && this.el.btnInstallApp) {
+      this.el.btnInstallApp.textContent = 'Install di iOS';
+      this.el.btnInstallApp.classList.remove('hidden');
+    }
+
+    window.addEventListener('beforeinstallprompt', (evt) => {
+      evt.preventDefault();
+      this.deferredInstallPrompt = evt;
+      if (this.el.btnInstallApp && !isStandalone) {
+        this.el.btnInstallApp.textContent = 'Install Aplikasi';
+        this.el.btnInstallApp.classList.remove('hidden');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this.deferredInstallPrompt = null;
+      if (this.el.btnInstallApp) this.el.btnInstallApp.classList.add('hidden');
+      this.showToast('Aplikasi Cari NJKB berhasil diinstall!');
+    });
+
+    window.addEventListener('offline', () => {
+      this.showToast('Koneksi offline — pencarian NJKB tetap aktif.');
+    });
+
+    const isHttp = window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:');
+    if (isHttp && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Registrasi Service Worker gagal:', err);
+        });
+      });
+    }
+  }
+
+  async handleInstallClick() {
+    if (this.deferredInstallPrompt) {
+      this.deferredInstallPrompt.prompt();
+      try {
+        const choice = await this.deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          this.el.btnInstallApp.classList.add('hidden');
+        }
+      } finally {
+        this.deferredInstallPrompt = null;
+      }
+      return;
+    }
+    if (this.el.iosInstallModal) {
+      this.el.iosInstallModal.classList.add('open');
+    }
   }
 
   async start() {

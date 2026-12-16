@@ -2,8 +2,18 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NJKB Pergub DIY 2026 — Samsat Bantul</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#065f46">
+  <meta name="description" content="Pencarian cepat 66.720 data NJKB, Bobot, DP PKB, Pokok PKB, Opsen 66% dan Ubah Bentuk Pergub DIY No. 20 Tahun 2026.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cari NJKB">
+  <title>Pencari NJKB Pergub DIY 2026 — Samsat Bantul</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -21,6 +31,7 @@
           <span class="db-dot loading" id="dbStatusDot"></span>
           <span id="dbStatusText">Memuat database NJKB...</span>
         </span>
+        <button type="button" class="btn btn-install hidden" id="btnInstallApp" title="Install aplikasi ke perangkat Windows / Android / iOS">Install Aplikasi</button>
         <button type="button" class="btn btn-light" id="btnExportCsv" title="Unduh hasil pencarian saat ini sebagai file CSV Excel">Ekspor Hasil (CSV)</button>
         <button type="button" class="btn btn-light" id="btnOpenDbModal">Update Database (.xlsx/.json)</button>
       </div>
@@ -230,6 +241,25 @@
         <p class="subtext">
           * Untuk PC tanpa internet, gunakan file <code>.json</code> hasil Export JSON Bersih agar muat &lt; 1 detik tanpa SheetJS.
         </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="iosInstallModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+      <div class="modal-head">
+        <strong id="iosInstallTitle" class="modal-title">Install Cari NJKB di iPhone / iPad (iOS)</strong>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseIosModal">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <p class="subtext">
+          Safari iOS tidak menampilkan tombol install otomatis. Ikuti 3 langkah berikut untuk memasang aplikasi ke Layar Utama agar bisa dipakai offline:
+        </p>
+        <ol class="ios-steps">
+          <li>Buka halaman ini menggunakan browser <strong>Safari</strong>.</li>
+          <li>Ketuk ikon <strong>Bagikan (Share)</strong> berbentuk kotak dengan panah ke atas di bilah Safari.</li>
+          <li>Pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>, lalu ketuk <strong>Tambah (Add)</strong>.</li>
+        </ol>
       </div>
     </div>
   </div>
