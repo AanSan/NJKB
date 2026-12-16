@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencari NJKB Pergub DIY 2026 — Samsat Bantul</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>
+          NJKB Kendaraan Bermotor
+          <span class="ver-pill">Pergub DIY No. 20 Tahun 2026</span>
+        </h1>
+        <p>Data NJKB, Bobot, DP PKB, Pokok PKB, Opsen 66% &amp; Tambahan Ubah Bentuk (UB19–UB26)</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="db-pill" id="dbStatusPill">
+          <span class="db-dot loading" id="dbStatusDot"></span>
+          <span id="dbStatusText">Memuat database NJKB...</span>
+        </span>
+        <button type="button" class="btn btn-light" id="btnExportCsv" title="Unduh hasil pencarian saat ini sebagai file CSV Excel">Ekspor Hasil (CSV)</button>
+        <button type="button" class="btn btn-light" id="btnOpenDbModal">Update Database (.xlsx/.json)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- PANEL PENCARIAN & FILTER -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="badge-pill">CARI NJKB</span>
+          Filter &amp; Pencarian Data Lampiran I Pergub DIY 2026
+        </div>
+        <span class="subtext" id="dbSourceLabel">Memuat...</span>
+      </div>
+      <div class="card-body">
+        <div class="filter-grid">
+          <div>
+            <label class="field-label" for="searchInput">Cari Merek / Tipe / Koding / Tahun (<span class="kbd">/</span> atau <span class="kbd">Alt+1</span>)</label>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Contoh: honda x1n02 2019, avanza 2022, honda c70 1975, 701167..."
+              autocomplete="off"
+            >
+          </div>
+          <div>
+            <label class="field-label" for="catFilter">Kategori Kendaraan</label>
+            <select id="catFilter">
+              <option value="ALL">Semua Kategori</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="yearFilter">Tahun / Rentang</label>
+            <input type="text" id="yearFilter" placeholder="2022 / 2018-2022 / <=1980" autocomplete="off">
+          </div>
+          <div>
+            <label class="field-label" for="sortSelect">Urutkan Hasil</label>
+            <select id="sortSelect">
+              <option value="default" selected>Urutan Bawaan Tabel</option>
+              <option value="njkb_asc">NJKB Termurah → Termahal</option>
+              <option value="njkb_desc">NJKB Termahal → Termurah</option>
+              <option value="year_desc">Tahun Terbaru → Terlama</option>
+              <option value="year_asc">Tahun Terlama → Terbaru</option>
+              <option value="merek_asc">Merek &amp; Tipe (A → Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quick-bar">
+          <button type="button" class="btn btn-outline btn-xs ml-auto" id="btnResetSearch">Reset Filter</button>
+        </div>
+
+        <div class="banner banner-amber" id="oldYearBanner"></div>
+
+        <div class="results-meta">
+          <div class="meta-left">
+            <strong id="resultsCount">Memuat data...</strong>
+            <span class="subtext" id="sortStatusText"></span>
+          </div>
+          <span class="subtext">Klik baris untuk lihat detail &amp; salin nilai • Navigasi keyboard: <span class="kbd">↑</span> <span class="kbd">↓</span> + <span class="kbd">Enter</span></span>
+        </div>
+
+        <div class="table-wrap" id="resultsTableWrap">
+          <table class="njkb-table">
+            <thead>
+              <tr>
+                <th class="col-koding" data-sort-col="koding">KODING</th>
+                <th class="col-merek sortable" data-sort-col="merek">MEREK</th>
+                <th class="col-type">TYPE</th>
+                <th class="col-thn sortable" data-sort-col="year">TH BUAT</th>
+                <th class="col-njkb sortable" data-sort-col="njkb">NJKB</th>
+                <th class="col-bobot">BOBOT</th>
+                <th class="col-dp">DP PKB</th>
+                <th class="col-pkb">POKOK PKB</th>
+                <th class="col-opsen">OPSEN PKB</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr>
+                <td colspan="9" class="empty-cell">Memuat database 66.720 kendaraan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="load-more-row">
+          <button type="button" class="btn btn-outline btn-sm hidden" id="btnLoadMore">Tampilkan +100 Baris Lagi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DETAIL KENDARAAN TERPILIH & KALKULASI RINGKAS + UB -->
+    <section class="card hidden" id="detailCard">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="badge-pill badge-emerald">DETAIL NJKB</span>
+          <span id="detailTitle">-</span>
+        </div>
+        <div class="flex-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btnCopyNjkb">Salin NJKB</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnCopyKoding">Salin Koding</button>
+          <button type="button" class="btn btn-emerald btn-sm" id="btnCopyDetailRow">Salin Info Lengkap</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnCloseDetail">Tutup</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="detail-meta-strip" id="detailSubMeta">-</div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">NJKB (+Ubah Bentuk)</div>
+            <div class="kpi-value" id="detTotalNjkb">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">DP PKB (NJKB × Bobot)</div>
+            <div class="kpi-value" id="detDpPkb">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Pokok PKB Ke-1 (0,9%)</div>
+            <div class="kpi-value" id="detPokokPkb">Rp 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Opsen PKB (66%)</div>
+            <div class="kpi-value" id="detOpsenPkb">Rp 0</div>
+          </div>
+          <div class="kpi highlight">
+            <div class="kpi-label">Total PKB + Opsen (1 Thn)</div>
+            <div class="kpi-value" id="detTotalPkb">Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Opsi Simulasi Kepemilikan / Tarif & Ubah Bentuk -->
+        <div class="detail-tools-grid">
+          <div class="tool-box">
+            <label class="field-label" for="detailTarifSelect">Simulasi Tarif Kepemilikan / Golongan</label>
+            <select id="detailTarifSelect"></select>
+            <div class="sim-result" id="detailTarifResult">-</div>
+          </div>
+
+          <div class="tool-box">
+            <div class="flex-between mb-6">
+              <label class="ub-toggle-label" for="ubToggle">
+                <input type="checkbox" id="ubToggle">
+                Tambahkan Ubah Bentuk / Karoseri (Lampiran II)
+              </label>
+            </div>
+            <div id="ubControls" class="hidden">
+              <div class="banner banner-amber mt-0 mb-8" id="ubCategoryWarn"></div>
+              <div class="ub-grid">
+                <div>
+                  <label class="field-label" for="ubSheetSelect">Tabel UB</label>
+                  <select id="ubSheetSelect"></select>
+                </div>
+                <div>
+                  <label class="field-label" for="ubBaseSelect">Jenis Dasar</label>
+                  <select id="ubBaseSelect"></select>
+                </div>
+                <div id="ubYearRangeWrap" class="hidden">
+                  <label class="field-label" for="ubYearRangeSelect">Rentang Thn (UB19)</label>
+                  <select id="ubYearRangeSelect"></select>
+                </div>
+                <div id="ubTypeModernWrap">
+                  <label class="field-label" for="ubTypeSelect">Jenis Ubah Bentuk</label>
+                  <select id="ubTypeSelect"></select>
+                </div>
+                <div id="ubLegacyTypeWrap" class="hidden">
+                  <label class="field-label" for="ubLegacyTypeSelect">Jenis Ubah Bentuk (UB19)</label>
+                  <select id="ubLegacyTypeSelect"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL UPDATE DATABASE -->
+  <div class="modal-backdrop" id="dbModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dbModalTitle">
+      <div class="modal-head">
+        <strong id="dbModalTitle" class="modal-title">Update &amp; Manajemen Database Pergub</strong>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseDbModal">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="banner banner-emerald show mt-0" id="modalDbInfo">
+          Database aktif saat ini: -
+        </div>
+
+        <div class="dropzone">
+          <div class="dropzone-title">Impor File Lampiran Pergub (.xlsx atau .json)</div>
+          <p class="subtext mb-12">
+            Mendukung file Excel Lampiran Pergub tahun baru atau file JSON bersih hasil ekspor. Data disimpan lokal di IndexedDB browser.
+          </p>
+          <input type="file" id="dbFileInput" accept=".xlsx,.xls,.json" class="hidden">
+          <button type="button" class="btn btn-primary" id="btnPickDbFile">Pilih File Excel (.xlsx) / JSON (.json)</button>
+          <div id="importProgress" class="subtext import-progress"></div>
+        </div>
+
+        <div class="flex-between">
+          <button type="button" class="btn btn-emerald" id="btnExportJson">Export JSON Bersih (.json)</button>
+          <button type="button" class="btn btn-danger-outline" id="btnResetDefaultDb">Reset ke Bawaan Pergub 2026 (66.720 baris)</button>
+        </div>
+
+        <p class="subtext">
+          * Untuk PC tanpa internet, gunakan file <code>.json</code> hasil Export JSON Bersih agar muat &lt; 1 detik tanpa SheetJS.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Database bawaan (berjalan 100% offline lewat file:// maupun http://) -->
+  <script defer src="data/pergub-2026-data.js"></script>
+  <!-- SheetJS opsional (hanya dibutuhkan saat impor .xlsx Pergub baru) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Modul aplikasi Pencari NJKB -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/database.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
